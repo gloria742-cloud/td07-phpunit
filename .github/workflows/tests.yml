@@ -1,3 +1,4 @@
+
 name: Tests PHPUnit
 
 on:
@@ -22,5 +23,13 @@ jobs:
       - name: Installer les dépendances
         run: composer install
 
-      - name: Exécuter les tests
+      - name: Exécuter les tests et générer le rapport
         run: XDEBUG_MODE=coverage vendor/bin/phpunit
+
+      - name: Publier le rapport de couverture
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapport-couverture
+          path: coverage/
+          if-no-files-found: error
+
