@@ -26,7 +26,7 @@ jobs:
         run: composer install
 
       - name: Lancer les tests et générer le reporting
-        run: XDEBUG_MODE=coverage vendor/bin/phpunit
+        run: XDEBUG_MODE=coverage vendor/bin/phpunit --coverage-html coverage
 
       - name: Publier le rapport HTML de couverture
         uses: actions/upload-artifact@v4
