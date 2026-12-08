@@ -1,0 +1,56 @@
+name: Vérifier l'arborescence
+
+on:
+  pull_request:
+    branches:
+      - master
+
+jobs:
+  check-tree:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Récupérer le code du dépôt
+        uses: actions/checkout@v4
+
+      - name: Vérifier les dossiers
+        run: |
+          for dir in site site/img site/css site/js src; do
+            if [ ! -d "$dir" ]; then
+              echo "Dossier manquant : $dir"
+              exit 1
+            fi
+          done
+          echo "Tous les dossiers sont présents."
+
+      - name: Vérifier les extensions des fichiers
+        run: |
+          check_extensions() {
+            directory="$1"
+            shift
+
+            for file in "$directory"/*; do
+              [ -f "$file" ] || continue
+              extension="${file##*.}"
+              allowed=false
+
+              for ext in "$@"; do
+                if [ "$extension" = "$ext" ]; then
+                  allowed=true
+                  break
+                fi
+              done
+
+              if [ "$allowed" = false ]; then
+                echo "Extension interdite : $file"
+                exit 1
+              fi
+            done
+          }
+
+          check_extensions site html php
+          check_extensions site/img png jpg
+          check_extensions site/css css
+          check_extensions site/js js
+
+          echo "Toutes les extensions sont correctes."
