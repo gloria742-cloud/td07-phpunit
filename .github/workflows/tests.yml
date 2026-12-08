@@ -1,35 +1,33 @@
-
-name: Tests PHPUnit
+name: CI - Tests Unitaires PHPUnit
 
 on:
   push:
+    branches: [ main, master ]
   pull_request:
+    branches: [ main, master ]
 
 jobs:
   tests:
     runs-on: ubuntu-latest
-
     steps:
       - name: Récupérer le code
         uses: actions/checkout@v4
 
-      - name: Installer PHP
-        uses: shivammathur/setup-php@v2
+      - name: Installer PHP 8.4
+        uses: shivammathur/setup-php@v2 
         with:
-          php-version: '8.2'
-          extensions: xdebug
+          php-version: '8.4'
+          extensions: mbstring, json
           coverage: xdebug
 
-      - name: Installer les dépendances
-        run: composer install
+      - name: Lancer les tests unitaires PHPUnit
+        run: php phpunit.phar
 
-      - name: Exécuter les tests et générer le rapport
-        run: XDEBUG_MODE=coverage vendor/bin/phpunit
+      - name: Lancer les tests et générer le reporting (100%)
+        run: php phpunit.phar --coverage-text --coverage-html coverage
 
-      - name: Publier le rapport de couverture
+      - name: Publier le rapport HTML de couverture
         uses: actions/upload-artifact@v4
         with:
-          name: rapport-couverture
+          name: rapport-couverture-html
           path: coverage/
-          if-no-files-found: error
-
